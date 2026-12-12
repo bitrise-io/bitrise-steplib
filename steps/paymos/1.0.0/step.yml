@@ -1,0 +1,271 @@
+title: Paymos Crypto Payments
+summary: Verify Paymos clock sync, HMAC-SHA256 webhooks, and Sandbox payment flows in Bitrise CI.
+description: |-
+  Official zero-dependency Go Bitrise Step for [Paymos](https://paymos.io) crypto payments.
+
+  Run deterministic CI/CD verification gates across mobile and backend pipelines without installing
+  third-party packages or exposing live credentials:
+
+  - **`check-time`** — Calls unauthenticated `GET https://api.paymos.io/v1/time` to confirm API
+    reachability and gate Bitrise stack clock drift before signed HMAC-SHA256 tests run.
+  - **`verify-webhook`** — Performs 100% offline constant-time HMAC-SHA256 verification of Paymos
+    `X-Webhook-Signature` headers (`t=<unix>,v1=<hex>`) over exact raw JSON payload bytes, supporting
+    dual-`v1=` headers, rotating comma-separated secrets (`whsec_*`), replay-window enforcement, and
+    strict JSON envelope validation across all 18 canonical Paymos webhook event types.
+  - **`sandbox-smoke`** — Executes an end-to-end Paymos Sandbox invoice smoke test (`POST /v1/invoices`,
+    optional `confirm-payment` and `POST /v1/sandbox/invoices/{id}/simulate-payment`, and `GET /v1/invoices/{id}`
+    verification). Strictly accepts Sandbox Payment credentials (`pk_test_*` + `sk_test_*`) and immediately
+    refuses live keys (`pk_live_*`, `sk_live_*`), payout keys (`rk_*`), `rs_*`, and `whsec_*`.
+
+  ### Useful links
+
+  - [Paymos](https://paymos.io)
+  - [Paymos Docs](https://paymos.io/docs/overview)
+  - [Webhooks](https://paymos.io/docs/webhooks)
+  - [Sandbox Testing](https://paymos.io/docs/testing)
+website: https://paymos.io/docs/overview
+source_code_url: https://github.com/Paymos-labs/bitrise-step-paymos
+support_url: https://github.com/Paymos-labs/bitrise-step-paymos/issues
+published_at: 2026-12-12T23:36:15Z
+source:
+  git: https://github.com/Paymos-labs/bitrise-step-paymos.git
+  commit: d62014483985124bfe6e60750945231a774658c8
+host_os_tags:
+  - osx
+  - ubuntu
+project_type_tags: []
+type_tags:
+  - utility
+is_requires_admin_user: false
+is_always_run: false
+is_skippable: false
+toolkit:
+  go:
+    package_name: github.com/Paymos-labs/bitrise-step-paymos
+inputs:
+  - mode: "check-time"
+    opts:
+      title: Step mode
+      summary: Operation to execute (`check-time`, `verify-webhook`, or `sandbox-smoke`).
+      description: |-
+        Selects the Paymos CI verification mode:
+        - `check-time`: Check reachability and clock skew against `GET https://api.paymos.io/v1/time`.
+        - `verify-webhook`: Offline constant-time HMAC-SHA256 verification of a Paymos webhook payload.
+        - `sandbox-smoke`: End-to-end Sandbox invoice creation, optional payment simulation, and read-back check.
+      is_required: true
+      value_options:
+        - "check-time"
+        - "verify-webhook"
+        - "sandbox-smoke"
+
+  - max_clock_skew_seconds: "120"
+    opts:
+      category: Clock Check
+      title: Maximum clock skew (seconds)
+      summary: Maximum allowed absolute drift between the Bitrise runner and Paymos server time.
+      description: |-
+        Used in `check-time` mode. Fails the Step if the absolute difference between the Bitrise stack clock
+        and `GET /v1/time` exceeds this number of seconds (valid range: `0`–`3600`).
+
+  - webhook_secret: ""
+    opts:
+      category: Webhook Verification
+      title: Paymos webhook signing secret
+      summary: Webhook signing secret (`whsec_*`) or comma-separated rotating secrets.
+      description: |-
+        Used in `verify-webhook` mode. Provide a Bitrise Secret Environment Variable (for example
+        `$PAYMOS_WEBHOOK_SECRET`). Supports comma-separated secrets during 24-hour rotation
+        (`whsec_current,whsec_previous`). API keys (`pk_*`, `rk_*`, `sk_*`, `rs_*`) are refused.
+      is_expand: true
+      is_sensitive: true
+
+  - webhook_signature: ""
+    opts:
+      category: Webhook Verification
+      title: Webhook signature header
+      summary: Raw `X-Webhook-Signature` header value (`t=<unix>,v1=<hex>`).
+      description: |-
+        Used in `verify-webhook` mode. Paste or inject the exact `X-Webhook-Signature` header string
+        (supports dual `v1=` rotation signatures).
+
+  - webhook_payload: ""
+    opts:
+      category: Webhook Verification
+      title: Webhook payload (inline JSON)
+      summary: Raw UTF-8 JSON webhook request body to verify offline.
+      description: |-
+        Used in `verify-webhook` mode. Exact raw webhook JSON payload string. Mutually exclusive with
+        `webhook_payload_file`.
+
+  - webhook_payload_file: ""
+    opts:
+      category: Webhook Verification
+      title: Webhook payload file path
+      summary: Path to a regular file containing the raw UTF-8 JSON webhook payload.
+      description: |-
+        Used in `verify-webhook` mode. Path to a regular file (maximum 1 MiB; symlinks and `..` path
+        traversal are refused). Mutually exclusive with `webhook_payload`.
+
+  - replay_tolerance_seconds: "300"
+    opts:
+      category: Webhook Verification
+      title: Replay tolerance (seconds)
+      summary: Maximum allowed age or future skew of the webhook signature timestamp (`t=`).
+      description: |-
+        Used in `verify-webhook` mode. Rejects deliveries where `|now - t|` exceeds this window in seconds
+        (default `300`, valid range `0`–`86400`).
+
+  - api_key_id: ""
+    opts:
+      category: Sandbox Smoke Test
+      title: Paymos Sandbox API key ID
+      summary: Sandbox Payment key ID (`pk_test_*`) only.
+      description: |-
+        Used in `sandbox-smoke` mode. Must be a Sandbox Payment key starting with `pk_test_*`.
+        Production keys (`pk_live_*`), Payout keys (`rk_*`), `rs_*`, and `whsec_*` are strictly refused.
+
+  - api_secret: ""
+    opts:
+      category: Sandbox Smoke Test
+      title: Paymos Sandbox API secret
+      summary: Sandbox API secret (`sk_test_*`) stored in Bitrise Secrets.
+      description: |-
+        Used in `sandbox-smoke` mode. Provide a Bitrise Secret Environment Variable (for example
+        `$PAYMOS_SANDBOX_API_SECRET`) holding a Sandbox secret (`sk_test_*`). Live secrets (`sk_live_*`)
+        are strictly refused.
+      is_expand: true
+      is_sensitive: true
+
+  - project_id: ""
+    opts:
+      category: Sandbox Smoke Test
+      title: Paymos Sandbox project ID
+      summary: Prefixed Sandbox project identifier (`prj_*`).
+      description: |-
+        Used in `sandbox-smoke` mode. Target Sandbox project identifier starting with `prj_`.
+
+  - amount: "10.00"
+    opts:
+      category: Sandbox Smoke Test
+      title: Invoice amount
+      summary: Positive decimal amount matching the currency's ISO 4217 minor-unit precision.
+      description: |-
+        Used in `sandbox-smoke` mode. Positive decimal string formatted for `currency` (0 decimals for
+        `JPY`, `KRW`, `VND`, `CLP`; 3 decimals for `BHD`, `KWD`; 2 decimals for all other supported fiat
+        currencies and stablecoins `USDT`, `USDC`, `USD1`, `DAI`; 6 decimals for `XAUT`).
+
+  - currency: "USD"
+    opts:
+      category: Sandbox Smoke Test
+      title: Invoice currency
+      summary: ISO 4217 fiat currency code or accepted Paymos crypto asset.
+      description: |-
+        Used in `sandbox-smoke` mode. Any of the 45 supported ISO 4217 fiat currency codes (such as `USD`,
+        `EUR`, `GBP`, `JPY`, `KWD`) or 5 accepted crypto assets (`USDT`, `USDC`, `USD1`, `DAI`, `XAUT`).
+
+  - simulate_outcome: "none"
+    opts:
+      category: Sandbox Smoke Test
+      title: Sandbox simulation outcome
+      summary: Optional Sandbox payment stage to simulate after creating the invoice.
+      description: |-
+        Used in `sandbox-smoke` mode. Set to `none` to create and verify the invoice without simulating
+        payment, or select one of Paymos's Sandbox stages (`paid`, `overpaid`, `underpay`, `cancel`,
+        `paid_late`) to exercise `POST /v1/sandbox/invoices/{id}/simulate-payment`.
+      value_options:
+        - "none"
+        - "paid"
+        - "overpaid"
+        - "underpay"
+        - "cancel"
+        - "paid_late"
+
+  - payment_token: ""
+    opts:
+      category: Sandbox Smoke Test
+      title: Settlement crypto token (optional)
+      summary: Optional crypto asset (`USDT`, `USDC`, `USD1`, `DAI`, `XAUT`) used for `confirm-payment`.
+      description: |-
+        Used in `sandbox-smoke` mode when `simulate_outcome` requires confirming a fiat-priced invoice.
+        Defaults to `USDT` for fiat invoices or the invoice's crypto `currency`.
+
+  - payment_network: ""
+    opts:
+      category: Sandbox Smoke Test
+      title: Deposit network (optional)
+      summary: Optional Paymos mainnet deposit network code (`TRC20`, `ERC20`, `TON`, `SOL`, etc.).
+      description: |-
+        Used in `sandbox-smoke` mode when confirming a Sandbox invoice or pinning a crypto-priced invoice
+        network. Defaults to `TRC20` for `USDT` and `ERC20` for other tokens.
+
+  - timeout_seconds: "15"
+    opts:
+      category: Advanced
+      title: HTTP timeout (seconds)
+      summary: Per-request network timeout in seconds (`1`–`120`).
+      description: |-
+        Maximum timeout in seconds for each Paymos API HTTP request (valid range: `1`–`120`).
+
+  - api_base_url: "https://api.paymos.io"
+    opts:
+      category: Advanced
+      title: Paymos API base URL
+      summary: Canonical Paymos API origin (`https://api.paymos.io`).
+      description: |-
+        Paymos uses a single API origin (`https://api.paymos.io`) for both Sandbox and Production;
+        environment isolation is determined strictly by the credential prefix. Non-canonical origins are
+        refused to prevent credential forwarding and SSRF.
+
+outputs:
+  - PAYMOS_SERVER_TIME:
+    opts:
+      title: Paymos server time (Unix seconds)
+      summary: Unix timestamp returned by `GET /v1/time` in `check-time` mode.
+      description: |-
+        Current Paymos server time in Unix seconds reported by `GET https://api.paymos.io/v1/time`.
+
+  - PAYMOS_CLOCK_SKEW_SECONDS:
+    opts:
+      title: Clock skew (seconds)
+      summary: Absolute clock drift in seconds measured in `check-time` mode.
+      description: |-
+        Absolute difference in seconds between the Bitrise stack clock and `PAYMOS_SERVER_TIME`.
+
+  - PAYMOS_WEBHOOK_EVENT_ID:
+    opts:
+      title: Verified webhook event ID
+      summary: Verified `event_id` extracted from the signed webhook envelope.
+      description: |-
+        The `event_id` string (for example `evt_...`) extracted after constant-time HMAC-SHA256
+        verification succeeds in `verify-webhook` mode.
+
+  - PAYMOS_WEBHOOK_EVENT_TYPE:
+    opts:
+      title: Verified webhook event type
+      summary: Verified canonical Paymos `event_type` extracted from the webhook envelope.
+      description: |-
+        The canonical Paymos `event_type` string (for example `invoice.paid`) extracted after
+        verification succeeds in `verify-webhook` mode.
+
+  - PAYMOS_INVOICE_ID:
+    opts:
+      title: Sandbox invoice ID
+      summary: Created Sandbox invoice identifier (`inv_*`).
+      description: |-
+        Prefixed Sandbox invoice ID (`inv_*`) created and verified in `sandbox-smoke` mode.
+
+  - PAYMOS_INVOICE_STATUS:
+    opts:
+      title: Sandbox invoice status
+      summary: Verified final status of the Sandbox invoice.
+      description: |-
+        Invoice status reported by `GET /v1/invoices/{id}` after creation and optional simulation in
+        `sandbox-smoke` mode (for example `awaiting_client`, `paid`, `paid_over`, `cancelled`).
+
+  - PAYMOS_CHECKOUT_URL:
+    opts:
+      title: Sandbox checkout URL
+      summary: Hosted HTTPS Paymos checkout URL for the Sandbox invoice.
+      description: |-
+        Validated HTTPS hosted checkout URL (`payment_url`) returned for the Sandbox invoice in
+        `sandbox-smoke` mode.
