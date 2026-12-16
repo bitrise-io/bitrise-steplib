@@ -1,0 +1,116 @@
+title: Build Cache for React Native
+summary: '[DEPRECATED — use @1] Activates Bitrise Build Cache features for React Native
+  projects'
+description: |
+  **⚠️ DEPRECATED — this is the 0.x line of the Step.**
+
+  The 0.x line will stop receiving Bitrise Build Cache CLI updates. Re-pin your workflow to `@1`:
+
+  ```yaml
+  - activate-build-cache-for-react-native@1: {}
+  ```
+
+  The 1.x line is functionally identical; only the major version changed.
+
+  This Step activates Bitrise Build Cache for all build systems used in a React Native project.
+
+  After this Step executes,
+  - enabling Xcode cache will result in: iOS builds will use the Bitrise Build Cache for Xcode via Xcelerate, with a background proxy started automatically.
+  - enabling Gradle cache will result in: Android Gradle builds will automatically read from and push entries to the remote cache. C++ native modules will also be compiled using ccache, with a background storage helper started automatically.
+website: https://github.com/bitrise-steplib/bitrise-step-activate-react-native-features
+source_code_url: https://github.com/bitrise-steplib/bitrise-step-activate-react-native-features
+support_url: https://github.com/bitrise-steplib/bitrise-step-activate-react-native-features
+published_at: 2026-12-16T10:40:54.113267966Z
+source:
+  git: https://github.com/bitrise-steplib/bitrise-step-activate-react-native-features.git
+  commit: af6b9c67760b0a806b2d323e2c6295ec5c9a8606
+executables:
+  darwin-amd64:
+    storage_uri: steps/activate-build-cache-for-react-native/0.34.0/bin/activate-build-cache-for-react-native-darwin-amd64
+    hash: sha256-ad4c71d81095a69264b0c6151ae0c38bce316ae222235351c4086fd7543d1029
+  darwin-arm64:
+    storage_uri: steps/activate-build-cache-for-react-native/0.34.0/bin/activate-build-cache-for-react-native-darwin-arm64
+    hash: sha256-d4b47b9486d8b864eb56744f76afcca0c57b06e09a6c0996e76623abef7f8d14
+  linux-amd64:
+    storage_uri: steps/activate-build-cache-for-react-native/0.34.0/bin/activate-build-cache-for-react-native-linux-amd64
+    hash: sha256-4837e813cab2343a9e2000f2ae847ac850f64711f64fda0ca89db888b0fae7be
+  linux-arm64:
+    storage_uri: steps/activate-build-cache-for-react-native/0.34.0/bin/activate-build-cache-for-react-native-linux-arm64
+    hash: sha256-ba0597262d6b6e934227416c4bc3dbb001d515ec46de25dc281484e0e9778f71
+project_type_tags:
+- react-native
+- ios
+- android
+type_tags:
+- utility
+toolkit:
+  go:
+    package_name: github.com/bitrise-steplib/bitrise-step-activate-react-native-features
+is_skippable: true
+run_if: .IsCI
+inputs:
+- opts:
+    description: Enables Bitrise Build Cache for Xcode. When enabled, activates Xcelerate
+      and starts the Xcelerate proxy in the background.
+    is_required: true
+    summary: Enables Bitrise Build Cache for Xcode using Xcelerate
+    title: Enable Xcode cache
+    value_options:
+    - "true"
+    - "false"
+  xcode_cache_enabled: "true"
+- gradle_cache_enabled: "true"
+  opts:
+    description: Enables Bitrise Build Cache for Gradle. When enabled, activates Gradle
+      cache with analytics and remote cache plugins.
+    is_required: true
+    summary: Enables Bitrise Build Cache for Gradle
+    title: Enable Gradle cache
+    value_options:
+    - "true"
+    - "false"
+- opts:
+    is_required: true
+    summary: Enable logging additional information for troubleshooting
+    title: Verbose logging
+    value_options:
+    - "true"
+    - "false"
+  verbose: "false"
+- disable_prefix_mapping: "false"
+  opts:
+    description: |-
+      Disable injecting Clang prefix-mapping flags into xcodebuild for the Xcode build cache.
+
+      Prefix mapping canonicalizes rotating source/DerivedData paths so the compilation cache keys stay stable across builds (e.g. when source is checked out into a per-build temp dir). Disable only if it causes issues.
+    is_required: true
+    summary: Disable injecting Clang prefix-mapping flags into the Xcode build cache
+    title: Disable Clang prefix mapping
+    value_options:
+    - "true"
+    - "false"
+- no_swift_cache: "false"
+  opts:
+    description: |-
+      Cache clang/Objective-C compilation only for the Xcode build cache, leaving Swift uncached.
+
+      Swift compile caching requires Swift explicit modules, and React Native projects can fail to build under them — the build fails with `unable to resolve module dependency` (e.g. for `React_RCTAppDelegate`) even when the cache is fully warm. Enable this to keep caching the Objective-C/C++ side, which is the bulk of a React Native app's compile units, instead of turning the Xcode cache off entirely.
+    is_required: true
+    summary: Cache clang/Objective-C compilation only, leaving Swift uncached
+    title: Cache clang/Objective-C only, leaving Swift uncached
+    value_options:
+    - "true"
+    - "false"
+- cache_skip_flags: "false"
+  opts:
+    description: |-
+      Skip passing cache flags to xcodebuild except the COMPILATION_CACHE_REMOTE_SERVICE_PATH.
+
+      Cache will have to be enabled manually in the Xcode project settings. More information can be found at the FAQ
+      document: https://docs.bitrise.io/en/bitrise-build-cache/build-cache-for-xcode/xcode-compilation-cache-faq.html
+    is_required: true
+    summary: Skip passing cache flags to xcodebuild
+    title: Skip passing cache flags to xcodebuild
+    value_options:
+    - "true"
+    - "false"
