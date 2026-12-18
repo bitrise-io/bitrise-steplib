@@ -1,0 +1,44 @@
+title: Validate Store Screenshots
+summary: Check a screenshot set before uploading it to a store.
+description: |
+  Validate one locale and device folder against supported store screenshot rules.
+  Files are checked on the runner. The Step reports dimensions, format, transparency,
+  and count findings for the chosen target and can fail before upload.
+website: https://martingruner.com/tools/store-screenshot-validator
+source_code_url: https://github.com/MartinGryner/bitrise-step-validate-store-screenshots
+support_url: https://github.com/MartinGryner/bitrise-step-validate-store-screenshots/issues
+published_at: 2026-11-30T17:35:23.958275+02:00
+source:
+  git: https://github.com/MartinGryner/bitrise-step-validate-store-screenshots.git
+  commit: 2ca990c6d0f7677d8aad1b2cf6b850f866c8666d
+type_tags:
+- test
+toolkit:
+  bash:
+    entry_file: step.sh
+inputs:
+- opts:
+    description: Path to one locale and device set inside the checkout.
+    is_required: true
+    title: Screenshot directory
+  screenshot_directory: null
+- opts:
+    is_required: true
+    title: Target ID
+  store_target: apple-iphone-69
+- fail_on_review: "false"
+  opts:
+    title: Also fail on manual-review findings
+    value_options:
+    - "true"
+    - "false"
+outputs:
+- SCREENSHOT_PREFLIGHT_FILES: null
+  opts:
+    title: Number of screenshot files inspected
+- SCREENSHOT_PREFLIGHT_FAILURES: null
+  opts:
+    title: Failed checks
+- SCREENSHOT_PREFLIGHT_REVIEWS: null
+  opts:
+    title: Checks requiring manual review
