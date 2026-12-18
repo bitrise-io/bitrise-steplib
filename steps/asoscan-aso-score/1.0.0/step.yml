@@ -1,0 +1,63 @@
+title: ASOScan ASO score
+summary: Prints your app's ASOScan ASO score and its open ASO recommendations in the
+  build log.
+description: |-
+  Run this step after a release build. It reads your app's ASO score and the open
+  ASO recommendations from the ASOScan public API and prints them in the build log,
+  with a link to the recommendations screen in ASOScan.
+
+  The step is read-only and uses 0 API credits. If the API is not reachable, the step
+  prints the error and the build continues, unless you set `fail_below_score`.
+
+  You need an ASOScan API key with read scope. Store it as a secret.
+
+  ASOScan is one platform for the whole ASO job on the App Store and Google Play:
+  keyword research and opportunities, daily rank tracking on iOS and Android in every
+  store market, competitor tracking with metadata-change diffs, a metadata simulator,
+  AI metadata and review replies, review sentiment analysis, alerts, Screenshot Studio,
+  AI Visibility, reports, and a public API with webhooks. https://asoscan.com
+website: https://asoscan.com
+source_code_url: https://github.com/ASOScan/asoscan-ci-step
+support_url: https://github.com/ASOScan/asoscan-ci-step/issues
+published_at: 2026-12-13T06:32:14.336767382Z
+source:
+  git: https://github.com/ASOScan/asoscan-ci-step.git
+  commit: a49bbb836e187c2aba55d79067638ed3a47a399c
+type_tags:
+- utility
+toolkit:
+  bash:
+    entry_file: step.sh
+is_always_run: false
+is_skippable: true
+inputs:
+- api_key: null
+  opts:
+    is_required: true
+    is_sensitive: true
+    summary: An ASOScan API key with read scope (asosk_live_...). Store it as a Secret.
+    title: ASOScan API key
+- app_id: null
+  opts:
+    is_required: true
+    summary: The app's ID in ASOScan (the GUID in the app's ASOScan URL).
+    title: ASOScan app ID
+- country: null
+  opts:
+    summary: Two-letter store country code, for example us. Empty uses the app's default
+      country.
+    title: Country
+- fail_below_score: null
+  opts:
+    summary: Optional whole number from 0 to 100. If set, the step fails when the
+      score is lower, or when the API call fails.
+    title: Fail below score
+outputs:
+- ASOSCAN_SCORE: null
+  opts:
+    summary: The overall ASO score, 0 to 100.
+    title: ASO score
+- ASOSCAN_OPEN_RECOMMENDATIONS: null
+  opts:
+    summary: The number of open ASO recommendations.
+    title: Open recommendations
