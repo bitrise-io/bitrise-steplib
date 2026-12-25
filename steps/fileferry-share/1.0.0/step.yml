@@ -1,0 +1,74 @@
+title: Share a build artifact with FileFerry
+summary: Create an expiring download link for a mobile build or test report.
+description: |-
+  Share one APK, IPA, test report or archive with a reviewer outside your Bitrise workspace.
+  FileFerry checks the SHA-256 digest before publishing and returns the download URL
+  as a sensitive output for subsequent Steps.
+
+  ### Configuration
+  Run after your build on a Linux or macOS stack with Node.js 22 or later.
+  Copy an upload token from [FileFerry](https://fileferry.tinysmartapps.com/)
+  under Settings → Upload token and save it as the FILEFERRY_TOKEN Bitrise Secret.
+  Set the artifact path to a single completed file, for example $BITRISE_APK_PATH.
+  Each successful upload uses FileFerry credits.
+
+  ### Troubleshooting
+  For a missing artifact, check the producing Step and the resolved file path.
+  For a denied reservation, check the Secret and your FileFerry balance.
+  Check Shared files before retrying an interrupted upload to avoid duplicate shares.
+website: https://fileferry.tinysmartapps.com/
+source_code_url: https://github.com/mikando/bitrise-step-fileferry-share
+support_url: https://github.com/mikando/bitrise-step-fileferry-share/issues
+published_at: 2026-12-25T08:39:18.509002995Z
+source:
+  git: https://github.com/mikando/bitrise-step-fileferry-share.git
+  commit: badc3e987bac2ebf2dbe90ddb089ad6a71bb6f27
+type_tags:
+- deploy
+toolkit:
+  bash:
+    entry_file: step.sh
+is_requires_admin_user: false
+is_always_run: false
+is_skippable: false
+inputs:
+- file_path: null
+  opts:
+    is_required: true
+    summary: One file under the source or deploy directory. Relative paths use the
+      source directory.
+    title: Artifact path
+- opts:
+    is_required: true
+    is_sensitive: true
+    summary: Store the token as a Bitrise Secret.
+    title: FileFerry upload token
+  upload_token: $FILEFERRY_TOKEN
+- keep_for_days: "1"
+  opts:
+    is_required: true
+    summary: Enter a whole number from 1 to 365.
+    title: Keep file for days
+- download_password: null
+  opts:
+    is_sensitive: true
+    summary: Optional separate Bitrise Secret to protect the download.
+    title: Download password
+- direct_download: "false"
+  opts:
+    is_required: true
+    summary: Request a direct download instead of the FileFerry page.
+    title: Direct download
+    value_options:
+    - "false"
+    - "true"
+- logo_url: null
+  opts:
+    summary: Optional public HTTPS URL for a custom logo.
+    title: Logo URL
+outputs:
+- FILEFERRY_DOWNLOAD_URL: null
+  opts:
+    is_sensitive: true
+    summary: Expiring link to the uploaded artifact. Send only to intended recipients.
+    title: FileFerry download URL
