@@ -1,0 +1,49 @@
+title: AppLaunchFlow store screenshots
+summary: Export localized iOS and Android screenshots for Fastlane.
+description: |
+  Export saved screenshots without rebuilding your app. Select store sizes and languages.
+  The Step checks every file against the export manifest before writing store-screenshots.
+  Use Node.js 24.2 or later. See [AppLaunchFlow API access](https://dashboard.applaunchflow.com/docs/api)
+  and [screenshot sizes](https://www.applaunchflow.com/app-store-screenshot-sizes).
+website: https://www.applaunchflow.com
+source_code_url: https://github.com/ynnickw/bitrise-step-applaunchflow
+support_url: https://www.applaunchflow.com/contact
+project_type_tags: [ios, android, flutter, react-native]
+type_tags: [deploy]
+is_requires_admin_user: false
+is_always_run: false
+is_skippable: false
+run_if: ""
+toolkit:
+  bash:
+    entry_file: step.sh
+inputs:
+  - ALF_API_KEY: "$ALF_API_KEY"
+    opts:
+      title: API key with read and create export access
+      is_required: true
+      is_sensitive: true
+  - ALF_PROJECT_ID: "$ALF_PROJECT_ID"
+    opts:
+      title: AppLaunchFlow project ID
+      is_required: true
+  - ALF_FORMATS: "ios.phone.6.9,android.phone"
+    opts:
+      title: Store formats
+      is_required: true
+  - ALF_LANGUAGES: "en"
+    opts:
+      title: Saved language codes
+      is_required: true
+outputs:
+  - ALF_IOS_PATH:
+    opts:
+      title: Fastlane deliver screenshot directory
+  - ALF_ANDROID_PATH:
+    opts:
+      title: Fastlane supply metadata directory
+published_at: 2026-12-30T11:19:05Z
+source:
+  git: https://github.com/ynnickw/bitrise-step-applaunchflow.git
+  commit: 1fd485be7462b6e7f0075e600f36e330c0b26950
+host_os_tags: [osx, ubuntu]
