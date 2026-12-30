@@ -1,0 +1,76 @@
+title: Automatio agent task
+summary: Hand a task in plain words to an AI agent and use its answer in your build.
+description: |-
+  Hands a task to an [Automatio](https://automatio.ai) agent, waits, and gives you its answer. The agent can search the web and read pages, so a build can do research, look at a live page after a release, or write a report on a schedule.
+
+  ### Configuring the Step
+
+  1. Make a key at [automatio.ai/integrations](https://automatio.ai/integrations?tab=api-keys) with **Agent runs** switched on. **Max credits per job** limits what one task can spend.
+  2. Save the key as a [Secret](https://docs.bitrise.io/en/bitrise-ci/configure-builds/secrets.html) and put its variable in the **API key** input.
+  3. Write what you want done in the **Goal** input.
+
+  The answer is in the file `$AUTOMATIO_RESULT_PATH`, and in the build log. Later Steps can read it from there.
+
+  ### Troubleshooting
+
+  The Step fails when the task fails or is cancelled (exit code 1), an input is wrong (2), the agent needs an answer from a person (3), or the time is up (4). The log then says how to get the result later.
+
+  The answer is written by an AI from what it read on the web. It can be wrong or incomplete, so do not let it decide alone on something you cannot undo, such as a release. Do not run its text as a command.
+
+  ### Useful links
+
+  - [Prices](https://automatio.ai/pricing), [privacy policy](https://automatio.ai/privacy)
+  - [The automatio command](https://github.com/automatio-co/cli), which this Step installs and runs
+website: https://automatio.ai
+source_code_url: https://github.com/automatio-co/bitrise-step-automatio
+support_url: https://github.com/automatio-co/bitrise-step-automatio/issues
+published_at: 2026-12-30T06:48:43Z
+source:
+  git: https://github.com/automatio-co/bitrise-step-automatio.git
+  commit: 1e63a758c9e2407566792dc26768fda2e05f875a
+type_tags:
+- utility
+is_requires_admin_user: false
+is_always_run: false
+is_skippable: false
+toolkit:
+  bash:
+    entry_file: step.sh
+deps:
+  apt_get:
+  - name: curl
+inputs:
+- api_key:
+  opts:
+    title: API key
+    summary: Your Automatio API key with "Agent runs" switched on. Use a Secret.
+    is_required: true
+    is_sensitive: true
+- goal:
+  opts:
+    title: Goal
+    summary: What you want done, in plain words.
+    is_required: true
+- wait_minutes: "15"
+  opts:
+    title: Wait minutes
+    summary: How long to wait for the answer. The task itself goes on after that.
+    is_required: true
+- output_path: $BITRISE_DEPLOY_DIR/automatio-result.md
+  opts:
+    title: File for the answer
+    summary: In the deploy directory it is kept as a build artifact, when the build has a Deploy to Bitrise.io Step.
+    is_required: true
+- continue_task_id:
+  opts:
+    title: Earlier task
+    summary: The id of an earlier task to go on from. Leave it empty for a new one.
+outputs:
+- AUTOMATIO_RESULT_PATH:
+  opts:
+    title: Path of the answer
+    summary: The Markdown file with the agent's answer.
+- AUTOMATIO_TASK_ID:
+  opts:
+    title: Task id
+    summary: The id of the task. It is set when the task fails, too.
